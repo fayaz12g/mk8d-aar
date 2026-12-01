@@ -56,7 +56,30 @@ def create_patch_files(patch_folder, ratio_value, scaling_factor, visual_fixes):
             patches = f'''003cb1ac {hex_first}
 003cb1b0 {hex_second}
 003cb1b4 C003271E'''
-            
+
+        elif version_variable == "3.0.4":
+            # 3.0.4 is 64-bit AArch64; patch the 3 sead::PerspectiveProjection::mAspect FDIV sites
+            aspect_ratio = ratio_value * (16 / 9)
+            hex_str = float_to_hex(aspect_ratio)
+            first_half = hex_str[:4]
+            second_half = hex_str[4:]
+
+            asm_first = f"MOVZ W10, #0x{second_half}"
+            asm_second = f"MOVK W10, #0x{first_half}, LSL #16"
+
+            hex_first = convert_asm_to_arm64_hex_new(asm_first)
+            hex_second = convert_asm_to_arm64_hex_new(asm_second)
+
+            patches = f'''003CA934 {hex_first}
+003CA938 {hex_second}
+003CA93C 4001271E
+003CB0D8 {hex_first}
+003CB0DC {hex_second}
+003CB0E0 4001271E
+003CB194 {hex_first}
+003CB198 {hex_second}
+003CB19C 4001271E'''
+
         else:
             patches = f'''003FA89C E87A0FEA
 007D9444 040A85EE
